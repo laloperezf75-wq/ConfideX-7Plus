@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7Plus - Modelo Financiero Vitalicio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+        
+        .card { 
+            background: white; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.03); 
+            border: 1px solid #e2e8f0;
+        }
+
+        .gradient-text { 
+            background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+
+        .btn-term { 
+            border: 1px solid #cbd5e1; 
+            color: #64748b; 
+            font-weight: 600; 
+            font-size: 0.7rem;
+            transition: all 0.2s ease;
+        }
+        .btn-term:hover { background-color: #f1f5f9; border-color: #94a3b8; }
+        .btn-term.active { 
+            background-color: #0f172a; 
+            color: white; 
+            border-color: #0f172a; 
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.4);
+        }
+
+        .transfer-btn { 
+            font-size: 0.6rem; 
+            font-weight: 700;
+            text-transform: uppercase; 
+            letter-spacing: 0.05em;
+            transition: transform 0.1s;
+            white-space: nowrap;
+        }
+        .transfer-btn:active { transform: scale(0.95); }
+
+        .input-cell {
+            transition: all 0.2s;
+            background-color: transparent;
+        }
+        .input-cell:focus {
+            background-color: #fff;
+            box-shadow: inset 0 0 0 2px #3b82f6;
+            outline: none;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .kpi-value { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+        
+        .age-selector {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%233b82f6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* Estilos Sticky */
+        .sticky-header-1 { 
+            position: sticky; 
+            top: 0; 
+            z-index: 50; 
+            background-color: #f1f5f9; 
+        }
+        .sticky-header-2 { 
+            position: sticky; 
+            top: 29px; 
+            z-index: 40; 
+            background-color: #e2e8f0; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .header-cell-solid {
+            background-color: #e2e8f0; 
+        }
+    </style>
+</head>
+<body class="p-4 lg:p-8">
+
+    <div class="max-w-[1800px] mx-auto">
+        
+        <header class="mb-8 text-center">
+            <h1 class="text-6xl font-black mb-1 tracking-tight gradient-text">7Plus</h1>
+            <p class="text-lg text-slate-500 font-medium tracking-wide">Optimaxx + SigmaCap + Bancos</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+            
+            <div class="lg:col-span-3 space-y-5">
+                
+                <div class="card p-5">
+                    <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-2">
+                        <span class="bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded">PASO 1</span>
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Definición del Plan</h3>
+                    </div>
+
+                    <div class="mb-5 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <label class="block text-xs font-bold text-indigo-800 mb-1.5 flex justify-between">
+                            Capital Inicial SigmaCap
+                            <span class="text-[9px] font-normal text-indigo-500 bg-white px-1.5 rounded border border-indigo-100">Min 100k</span>
+                        </label>
+                        <div class="relative group">
+                            <span class="absolute left-3 top-2.5 text-indigo-400 font-bold">$</span>
+                            <input type="text" id="initialSigmaCap" value="0" 
+                                class="w-full pl-7 pr-3 py-2 border border-indigo-200 rounded-md focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none font-mono text-base font-bold text-indigo-700 bg-white transition placeholder-indigo-300" 
+                                placeholder="0"
+                                onkeyup="formatCurrencyInput(this); validateInitialSigma();">
+                        </div>
+                        <p id="initialSigmaError" class="text-[10px] text-red-500 mt-1 hidden font-bold">Mínimo $100,000 para iniciar.</p>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Aportación Mensual (Optimaxx)</label>
+                        <div class="relative group">
+                            <span class="absolute left-3 top-2.5 text-slate-400 font-bold">$</span>
+                            <input type="text" id="monthlyContrib" value="5,000" 
+                                class="w-full pl-7 pr-3 py-2 border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none font-mono text-lg font-bold text-slate-800 transition" 
+                                onkeyup="formatCurrencyInput(this); updateCalculations();">
+                        </div>
+                        <div class="flex justify-between items-center mt-1.5 px-1">
+                            <span class="text-[10px] text-slate-400 font-medium">Anualizado</span>
+                            <span id="annualLabel" class="text-xs font-bold text-blue-600">$60,000</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Edad Actual</label>
+                        <input type="number" id="age" value="35" 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-blue-600 outline-none font-medium text-slate-700"
+                            oninput="calculateModel()">
+                    </div>
+
+                    <div class="mb-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-2">Plazo de Aportación</label>
+                        <div class="grid grid-cols-3 gap-2" id="termButtons"></div>
+                        <input type="hidden" id="selectedTerm" value="25">
+                    </div>
+                </div>
+
+                <div class="card p-5 border-l-4 border-indigo-600">
+                    <div class="flex items-center gap-2 mb-3 border-b border-slate-100 pb-2">
+                        <span class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">PASO 2</span>
+                        <h3 class="text-xs font-bold text-indigo-800 uppercase tracking-wider">Diversificación</h3>
+                    </div>
+                    
+                    <p class="text-[10px] text-slate-500 mb-2 leading-tight">
+                        Existen <strong>19 estrategias</strong>. Se muestran las 7 principales.
+                        <span class="block mt-1 text-slate-400 text-[9px]">(Min. $1,000 por fondo)</span>
+                    </p>
+
+                    <div class="space-y-2" id="portfolioContainer">
+                        <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">AZ Dinámico Pesos</span><input type="text" class="portfolio-input w-24 px-2 py-1 text-right border border-slate-200 rounded text-xs font-bold text-slate-700 font-mono" value="5,000" onkeyup="formatCurrencyInput(this); validatePortfolios()"></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500">AZ QQQ NASDAQ</span><input type="text" class="portfolio-input w-24 px-2 py-1 text-right border border-slate-200 rounded text-xs text-slate-500 font-mono" value="0" onkeyup="formatCurrencyInput(this); validatePortfolios()"></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500">AZ MSCI ACWI</span><input type="text" class="portfolio-input w-24 px-2 py-1 text-right border border-slate-200 rounded text-xs text-slate-500 font-mono" value="0" onkeyup="formatCurrencyInput(this); validatePortfolios()"></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500">AZ Dinámico USD</span><input type="text" class="portfolio-input w-24 px-2 py-1 text-right border border-slate-200 rounded text-xs text-slate-500 font-mono" value="0" onkeyup="formatCurrencyInput(this); validatePortfolios()"></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500">AZ China USD</span><input type="text" class="portfolio-input w-24 px-2 py-1 text-right border border-slate-200 rounded text-xs text-slate-500 font-mono" value="0" onkeyup="formatCurrencyInput(this); validatePortfolios()"></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500">AZ Oro USD</span><input type="text" class="portfolio-input w-24 px-2 py-1 text-right border border-slate-200 rounded text-xs text-slate-500 font-mono" value="0" onkeyup="formatCurrencyInput(this); validatePortfolios()"></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500">AZ Socially Resp.</span><input type="text" class="portfolio-input w-24 px-2 py-1 text-right border border-slate-200 rounded text-xs text-slate-500 font-mono" value="0" onkeyup="formatCurrencyInput(this); validatePortfolios()"></div>
+                    </div>
+
+                    <div id="portfolioError" class="mt-3 bg-red-50 text-red-600 px-3 py-2 rounded border border-red-100 hidden">
+                        <p class="text-[10px] font-bold flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Error en la suma
+                        </p>
+                    </div>
+                    
+                    <button onclick="calculateModel()" class="mt-4 w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all text-xs tracking-widest uppercase">
+                        Recalcular Proyección
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-9 space-y-6">
+
+                <div class="card flex flex-col h-[500px]">
+                    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center shrink-0">
+                        <div>
+                            <h3 class="font-bold text-slate-700 text-base">Evolución Patrimonial Detallada</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Proyección vitalicia hasta edad 99 años</p>
+                        </div>
+                        <div class="hidden xl:flex items-center gap-3 text-xs bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span> <span class="text-slate-500">Base</span></div>
+                            <div class="w-px h-3 bg-slate-200"></div>
+                            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-600"></span> <span class="text-slate-600 font-medium">Potenciado</span></div>
+                            <div class="w-px h-3 bg-slate-200"></div>
+                            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-500"></span> <span class="text-slate-600 font-medium">Excedentes</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-auto custom-scrollbar flex-grow bg-white rounded-b-xl">
+                        <table class="w-full text-xs text-left border-collapse relative">
+                            <thead class="text-[10px] uppercase sticky sticky-header-1 z-30 shadow-sm">
+                                <tr>
+                                    <th colspan="2" class="py-1.5 px-2 bg-slate-100 text-slate-500 font-bold text-center border-r border-slate-200">Datos</th>
+                                    <th colspan="4" class="py-1.5 px-2 bg-slate-200 text-slate-600 font-bold text-center border-r border-slate-300 tracking-wider">Optimaxx Plus</th>
+                                    <th colspan="3" class="py-1.5 px-2 bg-indigo-100 text-indigo-700 font-bold text-center border-r border-indigo-200 tracking-wider">SigmaCap</th>
+                                    <th colspan="3" class="py-1.5 px-2 bg-cyan-100 text-cyan-700 font-bold text-center border-r border-cyan-200 tracking-wider">Bancos</th>
+                                    <th colspan="2" class="py-1.5 px-2 bg-emerald-100 text-emerald-700 font-bold text-center tracking-wider">Patrimonio</th>
+                                </tr>
+                            </thead>
+                            
+                            <thead class="text-xs text-slate-500 uppercase sticky sticky-header-2 z-20 shadow-sm ring-1 ring-slate-100">
+                                <tr>
+                                    <th class="px-2 py-2 font-bold text-center w-8 border-r border-slate-100 header-cell-solid">Año</th>
+                                    <th class="px-2 py-2 font-bold text-center w-8 border-r border-slate-200 header-cell-solid">Edad</th>
+                                    
+                                    <th class="px-2 py-2 font-bold text-right text-slate-400 header-cell-solid">Aport.</th>
+                                    <th class="px-2 py-2 font-bold text-right text-slate-600 header-cell-solid">Saldo</th>
+                                    <th class="px-2 py-2 font-bold text-right text-emerald-600 header-cell-solid">Ganancia</th>
+                                    <th class="px-2 py-2 font-bold text-right text-slate-500 border-r border-slate-200 header-cell-solid">Disponible</th>
+                                    
+                                    <th class="px-1 py-2 font-bold text-center w-20 header-cell-solid">Acción</th>
+                                    <th class="px-2 py-2 font-bold text-right text-indigo-700 header-cell-solid">Saldo</th>
+                                    <th class="px-2 py-2 font-bold text-right text-emerald-600 border-r border-slate-200 header-cell-solid">Ganancia</th>
+
+                                    <th class="px-2 py-2 font-bold text-right text-cyan-700 header-cell-solid">Saldo</th>
+                                    <th class="px-2 py-2 font-bold text-right text-emerald-600 header-cell-solid">Ganancia</th>
+                                    <th class="px-2 py-2 font-bold text-center w-20 border-r border-slate-200 header-cell-solid">Ajuste</th>
+                                    
+                                    <th class="px-2 py-2 font-bold text-center text-red-500 border-r border-slate-100 w-20 header-cell-solid">Retiro</th>
+                                    <th class="px-3 py-2 font-black text-right text-slate-800 header-cell-solid">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectionTable" class="divide-y divide-slate-100 text-slate-600 font-medium">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 mb-2 mt-4 pl-1">
+                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">Situación económica a los</h2>
+                    <select id="snapshotAge" onchange="updateSnapshot()" class="age-selector text-2xl font-black text-blue-600 bg-transparent border-b-2 border-blue-600 focus:outline-none cursor-pointer hover:bg-blue-50 transition rounded-t px-2 py-1">
+                        </select>
+                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">años</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    
+                    <div class="card p-4 border-t-4 border-slate-400 bg-white shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Capital Invertido</p>
+                        <p class="text-lg font-black text-slate-700 kpi-value" id="kpiContributed">$0</p>
+                        <p class="text-[9px] text-slate-400 mt-1">Acumulado</p>
+                    </div>
+
+                    <div class="card p-4 border-t-4 border-slate-300 bg-white shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Rendimiento Optimaxx</p>
+                        <p class="text-lg font-black text-emerald-600 kpi-value" id="kpiGainsOptimaxx">$0</p>
+                        <p class="text-[9px] text-slate-400 mt-1">Interés Generado</p>
+                    </div>
+
+                    <div class="card p-4 border-t-4 border-indigo-500 bg-indigo-50/50 shadow-sm">
+                        <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest mb-1">Saldo SigmaCap</p>
+                        <p class="text-lg font-black text-indigo-700 kpi-value" id="kpiGainsSigma">$0</p>
+                        <p class="text-[9px] text-indigo-400 mt-1">Disponible (Alto Rend.)</p>
+                    </div>
+
+                    <div class="card p-4 border-t-4 border-cyan-500 bg-cyan-50/50 shadow-sm">
+                        <p class="text-[10px] font-bold text-cyan-600 uppercase tracking-widest mb-1">Saldo Bancos</p>
+                        <p class="text-lg font-black text-cyan-700 kpi-value" id="kpiGainsBank">$0</p>
+                        <p class="text-[9px] text-cyan-500 mt-1">Disponible (Excedentes)</p>
+                    </div>
+
+                    <div class="card p-4 border-t-4 border-emerald-500 bg-emerald-50 shadow-md transform scale-105">
+                        <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Patrimonio Total</p>
+                        <p class="text-xl font-black text-emerald-700 kpi-value" id="kpiTotal">$0</p>
+                        <p class="text-[9px] text-emerald-600 mt-1">Suma Total</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card p-5">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase">Escenario Base (Optimaxx Solo)</h4>
+                            <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded" id="baseChartTotal">$0</span>
+                        </div>
+                        <div class="h-48 relative">
+                            <canvas id="baseChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card p-5 border-2 border-indigo-50">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xs font-bold text-indigo-600 uppercase">Escenario 7Plus (Activo)</h4>
+                            <span class="text-xs font-bold text-indigo-700 bg-indigo-100 px-2 py-1 rounded" id="strategyChartTotal">$0</span>
+                        </div>
+                        <div class="h-48 relative">
+                            <canvas id="strategyChart"></canvas>
+                        </div>
+                        <div class="mt-4 flex justify-center gap-3 text-[9px] font-bold text-slate-500">
+                            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-slate-400"></span> Optimaxx</div>
+                            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-indigo-600"></span> SigmaCap</div>
+                            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-cyan-500"></span> Bancos</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="mt-12 mb-8 border-t border-slate-200 pt-8 bg-slate-50 rounded-xl p-6 border border-slate-100">
+            <h4 class="text-sm font-bold text-slate-700 mb-4 uppercase tracking-widest border-b border-slate-200 pb-2">Notas Técnicas y Reglas de Negocio</h4>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs text-slate-600 leading-relaxed">
+                <div>
+                    <h5 class="font-bold text-slate-800 mb-2 text-indigo-600">Reglas de Liquidez y Retiros (Optimaxx)</h5>
+                    <p class="mb-2">Basado en la Cláusula 3.14.1 de las Condiciones Generales:</p>
+                    <ul class="list-disc list-inside space-y-1 ml-1 mb-4">
+                        <li><strong>Plazo Inicial:</strong> Los retiros parciales solo son posibles después de cumplir el Plazo Inicial (18 meses).</li>
+                        <li><strong>Fondo Disponible:</strong> Solo se puede retirar del "Fondo Sujeto a Retiro" (excedente sobre el saldo inicial comprometido y bono).</li>
+                        <li><strong>Costo:</strong> Existe un cargo administrativo del <strong>1%</strong> sobre el monto retirado durante el plazo comprometido.</li>
+                    </ul>
+
+                    <h5 class="font-bold text-slate-800 mb-2 text-indigo-600">Estrategia SigmaCap (17% - 20%)</h5>
+                    <ul class="list-disc list-inside space-y-1 ml-1">
+                        <li><strong>Acceso:</strong> Requiere transferencias mínimas de $100,000 MXN desde Optimaxx.</li>
+                        <li><strong>Tope de Inversión:</strong> Máximo <strong>$10,000,000 MXN</strong> acumulados en este fondo.</li>
+                        <li><strong>Rendimientos Netos:</strong> Tasa bruta menos gastos de administración (1.5% año 1, 1.0% siguientes).
+                            <br><span class="text-slate-400 ml-4">Año 1: 15.5% | Año 2: 17.0% | Año 3: 18.0% | Año 4+: 19.0%</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 class="font-bold text-slate-800 mb-2 text-indigo-600">Fondo Excedente (Bancos)</h5>
+                    <p class="mb-4">
+                        Cuando SigmaCap alcanza su tope ($10M), los rendimientos excedentes se derivan automáticamente a la cuenta "Bancos", 
+                        la cual proyecta un rendimiento conservador del <strong>9% anual neto</strong>. Esta cuenta permite depósitos y retiros libres para mayor flexibilidad.
+                    </p>
+
+                    <h5 class="font-bold text-slate-800 mb-2 text-indigo-600">Orden de Retiros (Pensión)</h5>
+                    <p>
+                        Para maximizar el patrimonio, el sistema aplica una lógica de desinversión inteligente ("Waterfall"):
+                    </p>
+                    <ol class="list-decimal list-inside space-y-1 ml-1 mt-1 font-medium">
+                        <li>Se retira primero de <strong>Bancos</strong> (menor tasa).</li>
+                        <li>Si se agota, se retira de <strong>SigmaCap</strong>.</li>
+                        <li>Finalmente, se toca el saldo de <strong>Optimaxx</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SIGMA_CAP_LIMIT = 10000000;
+        const BANK_RATE = 0.09;
+
+        // Globals for Charts
+        let g_labels = [];
+        let g_dataBase = [];
+        let g_dataOpt = [];
+        let g_dataSig = [];
+        let g_dataBank = [];
+        
+        let simulationData = []; 
+        let manualTransfers = {}; 
+        let manualWithdrawals = {}; 
+        let bankAdjustments = {}; 
+
+        let baseChart = null;
+        let strategyChart = null;
+
+        let growthFactors = [1.56, 1.027, 1.037, 1.047, 1.054, 1.058, 1.062, 1.065, 1.067, 1.069, 1.070, 1.072, 1.073, 1.074, 1.075, 1.075, 1.076, 1.077, 1.078, 1.078, 1.079, 1.079, 1.079, 1.079, 1.080];
+        while(growthFactors.length < 100) growthFactors.push(1.080);
+        let liquiditySchedule = [0.00, 0.187, 0.410, 0.537, 0.619, 0.677, 0.720, 0.753, 0.780, 0.801, 0.819, 0.834, 0.847, 0.859, 0.869, 0.878, 0.886, 0.893, 0.899, 0.905, 0.910, 0.915, 0.920, 0.924, 1.00];
+        while(liquiditySchedule.length < 100) liquiditySchedule.push(1.00);
+
+        window.onload = function() {
+            renderTermButtons();
+            calculateModel();
+        };
+
+        function parseCurrency(str) { return parseFloat(str.toString().replace(/[^0-9.-]/g, '')) || 0; }
+        function formatCurrencyInput(input) {
+            let valStr = input.value.replace(/[^0-9.-]/g, '');
+            if(valStr) {
+                let num = parseFloat(valStr);
+                input.value = num.toLocaleString('en-US');
+            } else {
+                input.value = '';
+            }
+        }
+        function formatMoney(amount) {
+            if (amount < 0) return '-$' + Math.abs(amount).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+            return '$' + amount.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+        }
+
+        function renderTermButtons() {
+            const terms = [10, 15, 20, 25, 30, 35];
+            const container = document.getElementById('termButtons');
+            container.innerHTML = '';
+            terms.forEach(t => {
+                const btn = document.createElement('button');
+                btn.className = `btn-term py-2 rounded-md ${t === 25 ? 'active' : 'bg-white'}`;
+                btn.innerText = `${t} Años`;
+                btn.onclick = () => {
+                    document.querySelectorAll('.btn-term').forEach(b => {
+                        b.classList.remove('active');
+                        b.classList.add('bg-white');
+                    });
+                    btn.classList.add('active');
+                    btn.classList.remove('bg-white');
+                    document.getElementById('selectedTerm').value = t;
+                    manualTransfers = {}; 
+                    calculateModel();
+                };
+                container.appendChild(btn);
+            });
+        }
+        function validateInitialSigma() { calculateModel(); return true; }
+        function updateCalculations() { 
+            const monthly = parseCurrency(document.getElementById('monthlyContrib').value);
+            document.getElementById('annualLabel').innerText = formatMoney(monthly * 12);
+            validatePortfolios(); 
+        }
+        function validatePortfolios() {
+            const monthly = parseCurrency(document.getElementById('monthlyContrib').value);
+            const inputs = document.querySelectorAll('.portfolio-input');
+            let sum = 0;
+            inputs.forEach(input => sum += parseCurrency(input.value));
+            const isSumCorrect = Math.abs(sum - monthly) < 1;
+            const errDiv = document.getElementById('portfolioError');
+            if (isSumCorrect) {
+                errDiv.classList.add('hidden');
+                return true;
+            } else {
+                errDiv.classList.remove('hidden');
+                errDiv.innerHTML = `<p class="text-[10px] font-bold">Error: Suma ${formatMoney(sum)} (Debe ser ${formatMoney(monthly)})</p>`;
+                return false;
+            }
+        }
+        function toggleTransfer(year, availableAmount) {
+            if (manualTransfers[year]) delete manualTransfers[year];
+            else manualTransfers[year] = availableAmount;
+            calculateModel();
+        }
+        function updateWithdrawal(year, input) {
+            let valStr = input.value.replace(/[^0-9.]/g, '');
+            const val = parseFloat(valStr);
+            if (val > 0) {
+                manualWithdrawals[year] = val;
+                input.value = "-" + val.toLocaleString('en-US');
+                input.classList.add('text-red-600', 'font-bold');
+            } else {
+                delete manualWithdrawals[year];
+                input.value = '';
+                input.classList.remove('text-red-600', 'font-bold');
+            }
+            calculateModel();
+        }
+        function updateBankAdjustment(year, input) {
+            let valStr = input.value.replace(/[^0-9.-]/g, '');
+            const val = parseFloat(valStr);
+            if (!isNaN(val) && val !== 0) {
+                bankAdjustments[year] = val;
+                if (val < 0) input.classList.add('text-red-600');
+                else input.classList.add('text-cyan-600');
+            } else {
+                delete bankAdjustments[year];
+                input.classList.remove('text-red-600', 'text-cyan-600');
+            }
+            calculateModel();
+        }
+
+        // --- SNAPSHOT & CHART UPDATE LOGIC ---
+        function updateAgeSelector(startAge, endAge) {
+            const selector = document.getElementById('snapshotAge');
+            const currentSelection = parseInt(selector.value);
+            selector.innerHTML = '';
+            for (let age = startAge + 1; age <= 99; age++) {
+                const opt = document.createElement('option');
+                opt.value = age;
+                opt.innerText = age;
+                if (age === 65) opt.selected = true;
+                selector.appendChild(opt);
+            }
+            if (currentSelection >= startAge + 1 && currentSelection <= 99) {
+                selector.value = currentSelection;
+            } else if (65 >= startAge + 1) {
+                selector.value = 65;
+            } else {
+                selector.value = 99;
+            }
+        }
+
+        function updateSnapshot() {
+            const targetAge = parseInt(document.getElementById('snapshotAge').value);
+            const startAge = parseInt(document.getElementById('age').value);
+            const yearIndex = targetAge - startAge - 1; 
+            
+            // 1. Update KPIs
+            if (yearIndex >= 0 && yearIndex < simulationData.length) {
+                const d = simulationData[yearIndex];
+                document.getElementById('kpiContributed').innerText = formatMoney(d.investedCapital);
+                document.getElementById('kpiGainsOptimaxx').innerText = formatMoney(d.gainOptimaxx);
+                document.getElementById('kpiGainsSigma').innerText = formatMoney(d.sigmaCapBalance);
+                document.getElementById('kpiGainsBank').innerText = formatMoney(d.bankBalance);
+                document.getElementById('kpiTotal').innerText = formatMoney(d.total);
+
+                // ** NEW: Update Dynamic Labels above Charts **
+                const baseTotal = g_dataBase[yearIndex];
+                document.getElementById('baseChartTotal').innerText = "Total: " + formatMoney(baseTotal);
+                
+                const strategyTotal = d.total;
+                document.getElementById('strategyChartTotal').innerText = "Total: " + formatMoney(strategyTotal);
+            }
+
+            // 2. Filter Data for Charts (Up to selected Age)
+            const cutIndex = yearIndex + 1;
+            const sliceLabels = g_labels.slice(0, cutIndex);
+            const sliceBase = g_dataBase.slice(0, cutIndex);
+            const sliceOpt = g_dataOpt.slice(0, cutIndex);
+            const sliceSig = g_dataSig.slice(0, cutIndex);
+            const sliceBank = g_dataBank.slice(0, cutIndex);
+
+            // 3. Unified Scaling with Sliced Data
+            const maxBase = Math.max(...sliceBase);
+            const maxStrategy = Math.max(...sliceOpt.map((v, i) => v + sliceSig[i] + sliceBank[i]));
+            const globalMax = Math.max(maxBase, maxStrategy) * 1.1; 
+
+            renderCharts(sliceLabels, sliceBase, sliceOpt, sliceSig, sliceBank, globalMax);
+        }
+
+        // --- CORE CALCULATION ---
+        function calculateModel() {
+            const monthly = parseCurrency(document.getElementById('monthlyContrib').value);
+            const annual = monthly * 12;
+            const term = parseInt(document.getElementById('selectedTerm').value);
+            const startAge = parseInt(document.getElementById('age').value);
+            const initialSigma = parseCurrency(document.getElementById('initialSigmaCap').value);
+            
+            if (initialSigma > 0 && initialSigma < 100000) return;
+            const projectionYears = 99 - startAge;
+
+            // Clear Globals
+            g_labels = []; g_dataBase = []; g_dataOpt = []; g_dataSig = []; g_dataBank = [];
+            simulationData = [];
+
+            // BASE SCENARIO
+            let baseBalance = 0;
+            for (let t = 1; t <= projectionYears; t++) {
+                let idx = t - 1;
+                let contribution = t <= term ? annual : 0;
+                let gFactor = idx < growthFactors.length ? growthFactors[idx] : 1.08;
+                baseBalance = (baseBalance + contribution) * gFactor;
+                g_dataBase.push(baseBalance);
+                g_labels.push(startAge + t);
+            }
+
+            // STRATEGY SCENARIO
+            let fundBalance = 0;      
+            let sigmaCapBalance = initialSigma;
+            let bankBalance = 0;
+            let accumGainOpt = 0;
+            let accumGainSigma = 0;
+            let accumGainBank = 0;
+            let cumulativeContrib = initialSigma; 
+            let sigmaCapAge = 0;
+            let activePensionWithdrawal = 0;
+            
+            let tableHTML = '';
+
+            for (let t = 1; t <= projectionYears; t++) {
+                let idx = t - 1;
+                let contribution = 0;
+                if (t <= term) {
+                    contribution = annual;
+                    cumulativeContrib += contribution;
+                }
+
+                // Opt Growth
+                let gFactor = idx < growthFactors.length ? growthFactors[idx] : 1.08;
+                let initialOptBalance = fundBalance + contribution;
+                let interestOpt = initialOptBalance * (gFactor - 1);
+                fundBalance = initialOptBalance + interestOpt;
+                accumGainOpt += interestOpt;
+
+                // Liquidity
+                let lPct = idx < liquiditySchedule.length ? liquiditySchedule[idx] : 1.0;
+                let available = fundBalance * lPct;
+
+                // Bank Adj
+                let bankAdj = bankAdjustments[t] || 0;
+                if (bankAdj !== 0) {
+                    bankBalance += bankAdj;
+                    if(bankAdj > 0) cumulativeContrib += bankAdj;
+                }
+
+                // Transfer
+                let transfer = 0;
+                if (manualTransfers[t]) {
+                    if (available >= 100000) {
+                        transfer = available;
+                        fundBalance -= transfer;
+                        available = 0;
+                    } else {
+                        delete manualTransfers[t];
+                    }
+                }
+
+                // Withdrawals
+                if (manualWithdrawals[t] !== undefined) activePensionWithdrawal = manualWithdrawals[t];
+                let withdrawalRem = activePensionWithdrawal;
+                if (withdrawalRem > 0 && bankBalance > 0) {
+                    let take = Math.min(bankBalance, withdrawalRem);
+                    bankBalance -= take; withdrawalRem -= take;
+                }
+                if (withdrawalRem > 0 && sigmaCapBalance > 0) {
+                    let take = Math.min(sigmaCapBalance, withdrawalRem);
+                    sigmaCapBalance -= take; withdrawalRem -= take;
+                }
+                if (withdrawalRem > 0 && available > 0) {
+                    let take = Math.min(available, withdrawalRem);
+                    fundBalance -= take; withdrawalRem -= take;
+                }
+
+                // Sigma Growth
+                let currentSigmaStart = sigmaCapBalance + transfer;
+                let sigmaInterest = 0;
+                if (currentSigmaStart > 0) {
+                    sigmaCapAge++;
+                    let rate = 0.19; 
+                    if (sigmaCapAge === 1) rate = 0.155; 
+                    else if (sigmaCapAge === 2) rate = 0.17; 
+                    else if (sigmaCapAge === 3) rate = 0.18; 
+                    sigmaInterest = currentSigmaStart * rate;
+                    sigmaCapBalance = currentSigmaStart + sigmaInterest;
+                    accumGainSigma += sigmaInterest;
+                }
+
+                // Limit & Bank Growth
+                let excess = 0;
+                if (sigmaCapBalance > SIGMA_CAP_LIMIT) {
+                    excess = sigmaCapBalance - SIGMA_CAP_LIMIT;
+                    sigmaCapBalance = SIGMA_CAP_LIMIT;
+                    bankBalance += excess;
+                }
+                if (bankBalance > 0) {
+                    let bankInterest = bankBalance * BANK_RATE;
+                    bankBalance += bankInterest;
+                    accumGainBank += bankInterest;
+                }
+
+                let total = fundBalance + sigmaCapBalance + bankBalance;
+                
+                // Store in Globals
+                g_dataOpt.push(fundBalance);
+                g_dataSig.push(sigmaCapBalance);
+                g_dataBank.push(bankBalance);
+
+                simulationData.push({
+                    year: t,
+                    investedCapital: cumulativeContrib,
+                    gainOptimaxx: accumGainOpt,
+                    gainSigma: accumGainSigma,
+                    gainBank: accumGainBank,
+                    total: total,
+                    fundBalance: fundBalance, 
+                    sigmaCapBalance: sigmaCapBalance,
+                    bankBalance: bankBalance
+                });
+
+                // Render Table Row
+                let btnHtml = '';
+                if (available >= 100000) {
+                    btnHtml = `<button onclick="toggleTransfer(${t}, ${available})" class="transfer-btn py-1 px-2 rounded text-indigo-600 bg-indigo-50 border border-indigo-200 hover:bg-indigo-600 hover:text-white hover:shadow-md">Transferir</button>`;
+                } else if (manualTransfers[t]) {
+                    btnHtml = `<button onclick="toggleTransfer(${t}, 0)" class="transfer-btn py-1 px-2 rounded text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-600 hover:text-white">Cancelar</button>`;
+                } else {
+                    btnHtml = `<span class="text-[9px] text-slate-300">-</span>`;
+                }
+
+                let rowClass = t > term ? 'bg-slate-50 text-slate-400 italic' : 'bg-white';
+                let contribText = t <= term ? formatMoney(contribution) : '-';
+                let withdrawVal = manualWithdrawals[t] ? "-" + manualWithdrawals[t].toLocaleString('en-US') : (activePensionWithdrawal > 0 ? "(-" + activePensionWithdrawal.toLocaleString('en-US') + ")" : "");
+                let withdrawClass = manualWithdrawals[t] ? "text-red-600 font-bold" : "text-slate-400 text-[10px]";
+                let bankAdjVal = bankAdjustments[t] ? bankAdjustments[t].toLocaleString('en-US') : "";
+                let bankAdjClass = bankAdjustments[t] && bankAdjustments[t] < 0 ? "text-red-500" : "text-cyan-600";
+
+                tableHTML += `
+                    <tr class="hover:bg-blue-50/50 border-b border-slate-100 transition-colors ${rowClass}">
+                        <td class="px-2 py-2 text-center font-mono text-xs text-slate-400">${t}</td>
+                        <td class="px-2 py-2 text-center font-bold text-slate-700">${startAge + t}</td>
+                        <td class="px-2 py-2 text-right font-mono text-xs text-slate-400 border-r border-slate-100">${contribText}</td>
+                        <td class="px-2 py-2 text-right font-medium text-slate-600 bg-slate-50/30">${formatMoney(fundBalance)}</td>
+                        <td class="px-2 py-2 text-right font-bold text-emerald-600 text-[10px] bg-emerald-50/10">${formatMoney(accumGainOpt)}</td>
+                        <td class="px-2 py-2 text-right font-medium text-slate-500 border-r border-slate-200">${formatMoney(available)}</td>
+                        <td class="px-1 py-1 text-center border-r border-slate-100 bg-white">${btnHtml}</td>
+                        <td class="px-2 py-2 text-right font-bold text-indigo-700 bg-indigo-50/30">${formatMoney(sigmaCapBalance)}</td>
+                        <td class="px-2 py-2 text-right font-bold text-emerald-600 text-[10px] bg-indigo-50/10 border-r border-slate-200">${formatMoney(accumGainSigma)}</td>
+                        <td class="px-2 py-2 text-right font-bold text-cyan-700 bg-cyan-50/30">${formatMoney(bankBalance)}</td>
+                        <td class="px-2 py-2 text-right font-bold text-emerald-600 text-[10px] bg-cyan-50/10">${formatMoney(accumGainBank)}</td>
+                        <td class="px-1 py-1 text-center w-20 border-r border-slate-200 bg-cyan-50/5">
+                            <input type="text" class="input-cell w-full text-right text-[10px] font-mono ${bankAdjClass}" value="${bankAdjVal}" placeholder="-" onchange="updateBankAdjustment(${t}, this)">
+                        </td>
+                        <td class="px-1 py-1 text-center w-20 bg-red-50/20 border-r border-slate-100">
+                            <input type="text" class="input-cell w-full text-right text-[10px] font-mono ${withdrawClass}" value="${withdrawVal}" placeholder="-" onchange="updateWithdrawal(${t}, this)">
+                        </td>
+                        <td class="px-2 py-2 text-right font-black text-slate-800 text-xs">${formatMoney(total)}</td>
+                    </tr>
+                `;
+            }
+
+            document.getElementById('projectionTable').innerHTML = tableHTML;
+            
+            // Initial render via Update Snapshot to handle filtering from the start
+            updateAgeSelector(startAge, 99);
+            updateSnapshot(); 
+        }
+
+        // --- CHART RENDERING ---
+        function renderCharts(labels, dataBase, dataOpt, dataSig, dataBank, globalMax) {
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { display: true, grid: { display: false }, ticks: { maxTicksLimit: 10, font: {size: 9} } },
+                    y: { 
+                        display: true, 
+                        border: { display: false },
+                        grid: { borderDash: [4, 4], color: '#e2e8f0' },
+                        max: globalMax, // UNIFIED & DYNAMIC SCALE
+                        ticks: { callback: (value) => '$' + (value / 1000000).toFixed(1) + 'M', font: { size: 10, weight: 'bold', family: 'Inter' }, padding: 8 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        mode: 'index', intersect: false,
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 10,
+                        cornerRadius: 6,
+                        callbacks: { label: (ctx) => ' ' + ctx.dataset.label + ': ' + formatMoney(ctx.raw) }
+                    }
+                },
+                layout: { padding: { left: 0, right: 10, top: 10, bottom: 0 } }
+            };
+
+            const ctx1 = document.getElementById('baseChart').getContext('2d');
+            if (baseChart) baseChart.destroy();
+            baseChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Saldo Optimaxx', data: dataBase, backgroundColor: '#94a3b8', borderRadius: 2 }]
+                },
+                options: commonOptions
+            });
+
+            const ctx2 = document.getElementById('strategyChart').getContext('2d');
+            if (strategyChart) strategyChart.destroy();
+            strategyChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Bancos (9%)', data: dataBank, backgroundColor: '#06b6d4', stack: 'stack1', borderRadius: 2 },
+                        { label: 'SigmaCap (15.5-19%)', data: dataSig, backgroundColor: '#8b5cf6', stack: 'stack1', borderRadius: 2 },
+                        { label: 'Optimaxx (10%)', data: dataOpt, backgroundColor: '#94a3b8', stack: 'stack1', borderRadius: 2 }
+                    ]
+                },
+                options: commonOptions
+            });
+        }
+    </script>
+</body>
+</html>
